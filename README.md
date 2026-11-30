@@ -23,7 +23,7 @@
 
 Call the Gemini API through RunAPI with either the OpenAI SDK or Gemini
 `contents` clients -- point any OpenAI-compatible client at
-`https://runapi.ai/v1`, send any Gemini 2.5 or 3 model (see Supported models
+`https://runapi.ai/v1`, send a supported Gemini 2.5, 3, or 4 model (see Supported models
 below), or call Gemini `contents` paths when an existing
 client expects `generateContent` / `streamGenerateContent`, and pay through one
 RunAPI balance. This skill teaches Claude Code, Codex, Gemini CLI, Cursor, and
@@ -102,7 +102,7 @@ curl -X POST "https://runapi.ai/v1/chat/completions" \
 
 Get a RunAPI API Key at <https://runapi.ai/api_keys>.
 
-For `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, and `gemini-3-flash-preview`, RunAPI
+For `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-argon`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, and `gemini-3-flash-preview`, RunAPI
 uses the native Gemini `streamGenerateContent` route. For other callable Gemini
 models, RunAPI accepts Gemini `contents` requests and bridges them to the
 OpenAI-compatible chat request format. For new app code, prefer the
@@ -116,10 +116,22 @@ export GOOGLE_GENAI_BASE_URL=https://runapi.ai
 gemini
 ```
 
+Gemini 4 Carbon uses `streamGenerateContent` for native output and Chat
+Completions for synchronous or streaming output. It supports single-turn tool
+declarations, with `low`, `medium` and `high` reasoning levels. The default is
+`medium`. Agent loops, stateful continuation and tool-result replay are
+unsupported. Send at most 10 input files.
+
+[Pricing](https://runapi.ai/models/gemini/4-carbon)
+
 ## Supported Gemini models
 
 | Model ID | Capabilities |
 |---|---|
+| `gemini-4-hydrogen` | Native buffered/streaming output and Chat JSON/SSE; up to 10 media files, four thinking levels, single-turn function declarations |
+| `gemini-4-carbon` | Multimodal chat and native SSE with single-turn tools; agent loops and tool-result replay are unsupported |
+| `gemini-4-neon` | Chat Completions with synchronous or streaming output and native Gemini streaming; chat only, agent use unverified |
+| `gemini-4-argon` | Chat Completions with synchronous or streaming output and native Gemini streaming; chat only, agent use unverified |
 | `gemini-3.8-flash` | Text-only `contents` and OpenAI-compatible chat with function calling; image, audio, and file input are rejected |
 | `gemini-3.7-flash` | Streaming `contents` and OpenAI-compatible chat; native `functionDeclarations`, the empty-object `googleSearch` tool, and `thinkingConfig` are protocol-specific |
 | `gemini-3.6-flash` | Streaming `contents` and OpenAI-compatible chat, multimodal, function calling |
@@ -133,6 +145,26 @@ gemini
 | `gemini-2.5-flash-lite` | Text-only `contents` and OpenAI-compatible chat; image, audio, and file input and hosted tools such as Google Search are rejected |
 
 `gemini-flash-latest` is an alias for `gemini-3-flash-preview`.
+
+Hydrogen defaults to `high` thinking and also accepts `low`, `medium`, and
+`xhigh`. Native requests use `generationConfig.thinkingConfig.thinkingLevel`;
+Chat uses `reasoning_effort`. Hydrogen supports text and media questions plus
+single-turn custom function declarations. Hosted search, tool-result history,
+continuation, and agent workflows are unsupported. See the skill and its
+compatibility reference for the exact media fields.
+
+Neon shares 1,048,576 tokens across input, thinking, and output. Its default
+65,536-token output budget includes thinking. Thinking supports `low`, `medium`,
+`high`, and `xhigh`, defaulting to `high`; `minimal` is ignored. Sampling controls
+have no effect. A request accepts at most ten media files, using `image_url` in
+compatible messages and `file_data` or `inline_data` in native parts. Function
+tools, search, and agent workflows require separate verification.
+
+Argon shares 1,048,576 tokens across input, thinking, and output, with a default
+65,536-token synchronous output budget including thinking. Thinking supports `low`
+and `high`. A request accepts at most ten media files, using `image_url` in
+compatible messages and `file_data` or `inline_data` in native parts. Function
+tools, search, and agent workflows require separate verification.
 
 ## Routing
 

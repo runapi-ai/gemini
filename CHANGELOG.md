@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.3.0](https://github.com/runapi-ai/gemini/releases/tag/v0.3.0) - 2026-11-30
+
+### Added
+- Document gemini-4-argon Chat Completions and native streaming with chat-only, thinking, context, and media boundaries.
+- Document gemini-4-carbon for Chat Completions and native Gemini streaming, including single-turn tools and the chat-only capability boundary.
+- Document gemini-4-hydrogen with native buffered and streaming output, Chat JSON and SSE, four thinking levels, a ten-file media limit, and single-turn function declarations.
+- Document gemini-4-neon Chat Completions and native streaming with chat-only, thinking, context, and media boundaries.
+
+### Changed
+- State Hydrogen restrictions for hosted search, tool-result history, continuation, and agent workflows.
+
+
 ## [v0.2.17](https://github.com/runapi-ai/gemini/releases/tag/v0.2.17) - 2026-10-15
 
 ### Added
