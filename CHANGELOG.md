@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.3.1](https://github.com/runapi-ai/gemini/releases/tag/v0.3.1) - 2026-12-09
+
+### Fixed
+- Update Gemini CLI environment variables, SSE query parameter, streamGenerateContent-only model rules, and OpenAI/Anthropic compatibility protocol coverage.
+
+
 ## [v0.3.0](https://github.com/runapi-ai/gemini/releases/tag/v0.3.0) - 2026-11-30
 
 ### Added

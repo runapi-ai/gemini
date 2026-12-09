@@ -52,13 +52,18 @@ Install the gemini skill for me:
 
 ## Use the Gemini API on RunAPI
 
-The Gemini API on RunAPI exposes two request styles:
+Use Gemini `contents` as the primary protocol for new Gemini integrations, or
+use OpenAI/Anthropic compatibility endpoints when an existing client expects
+those request shapes:
 
-1. **OpenAI-compatible** — `POST /v1/chat/completions`. Drop-in for
-   any existing OpenAI SDK client.
-2. **Gemini contents** — `POST /v1beta/models/<model>:generateContent` or
-   `:streamGenerateContent`. Drop-in for clients that send Gemini `contents`
-   requests.
+1. **Gemini contents (primary)** — `POST /v1beta/models/<model>:generateContent`
+   or `:streamGenerateContent?alt=sse` (`gemini-3.7-flash` and `gemini-4-carbon`
+   accept `:streamGenerateContent` only).
+2. **OpenAI Chat Completions** — `POST /v1/chat/completions`. Drop-in for
+   existing OpenAI SDK clients across all callable Gemini models.
+3. **OpenAI Responses & Anthropic Messages** — `POST /v1/responses` and
+   `POST /v1/messages` for compatible Gemini models (excluding
+   `gemini-4-hydrogen`, `gemini-4-carbon`, and `gemini-3.7-flash`).
 
 ```python
 from openai import OpenAI
@@ -92,7 +97,7 @@ console.log(response.choices[0].message.content);
 
 ```bash
 curl -X POST "https://runapi.ai/v1/chat/completions" \
-  -H "x-api-key: YOUR_RUNAPI_TOKEN" \
+  -H "Authorization: Bearer YOUR_RUNAPI_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-2.5-flash",
@@ -102,19 +107,28 @@ curl -X POST "https://runapi.ai/v1/chat/completions" \
 
 Get a RunAPI API Key at <https://runapi.ai/api_keys>.
 
-For `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-argon`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, and `gemini-3-flash-preview`, RunAPI
-uses the native Gemini `streamGenerateContent` route. For other callable Gemini
-models, RunAPI accepts Gemini `contents` requests and bridges them to the
-OpenAI-compatible chat request format. For new app code, prefer the
-OpenAI-compatible setup.
+For `gemini-4-hydrogen`, `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-argon`,
+`gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`,
+`gemini-3.5-flash-lite`, and `gemini-3-flash-preview`, RunAPI uses the native
+Gemini `streamGenerateContent` route. For other callable Gemini models, RunAPI
+accepts Gemini `contents` requests and bridges them to the OpenAI-compatible
+chat request format. Prefer Gemini `contents` for new Gemini-native
+integrations, and use OpenAI Chat Completions, OpenAI Responses, or Anthropic
+Messages when an existing client expects those request shapes (`gemini-4-hydrogen`,
+`gemini-4-carbon`, and `gemini-3.7-flash` do not support Responses or Messages).
 
 ## Connect Gemini CLI itself
 
 ```bash
-export GOOGLE_API_KEY=YOUR_RUNAPI_TOKEN
-export GOOGLE_GENAI_BASE_URL=https://runapi.ai
+export GOOGLE_GEMINI_BASE_URL=https://runapi.ai
+export GEMINI_API_KEY=YOUR_RUNAPI_TOKEN
+export GEMINI_MODEL=gemini-2.5-flash
 gemini
 ```
+
+Set `security.auth.selectedType` to `"gemini-api-key"` in
+`~/.gemini/settings.json` so Gemini CLI uses your RunAPI key rather than a
+cached Google login.
 
 Gemini 4 Carbon uses `streamGenerateContent` for native output and Chat
 Completions for synchronous or streaming output. It supports single-turn tool
@@ -176,10 +190,11 @@ tools, search, and agent workflows require separate verification.
 
 ## Agent rules
 
-- Keep API keys in `GOOGLE_API_KEY` / `OPENAI_API_KEY` (or your secret
+- Keep API keys in `GEMINI_API_KEY` / `OPENAI_API_KEY` (or your secret
   manager); never inline them in commits or shell history.
-- Use the OpenAI-compatible endpoint for new app code. Use Gemini `contents`
-  paths when an existing client already sends `contents` requests.
+- Prefer Gemini `contents` for new Gemini-native integrations. Use OpenAI Chat
+  Completions, OpenAI Responses, or Anthropic Messages when an existing client
+  expects those request shapes.
 - Stream long responses (`stream: true`) so the agent can release the
   terminal/IO loop early.
 - For `gemini-3.7-flash`, use native search grounding only with the
